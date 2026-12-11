@@ -1,6 +1,6 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { createUser } from "../api/usersApi";
 
 function Create() {
   const [values, setValues] = useState({
@@ -11,24 +11,11 @@ function Create() {
     message: "",
   });
   const navigate = useNavigate();
-  const [nextId, setNextId] = useState(1);
-
-  useEffect(() => {
-    axios
-      .get("http://localhost:3000/users")
-      .then((res) => {
-        setNextId(
-          (Math.max(...res.data.map((user) => user.id)) + 1).toString()
-        );
-      })
-      .catch((err) => console.error(err));
-  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const newUser = { ...values, id: nextId };
-      await axios.post("http://localhost:3000/users", newUser);
+      await createUser(values);
       navigate("/");
     } catch (error) {
       console.error("Error creating user:", error);

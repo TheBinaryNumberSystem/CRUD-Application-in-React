@@ -1,6 +1,6 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { getUser, updateUser } from "../api/usersApi";
 
 function Update() {
   const { id } = useParams();
@@ -14,16 +14,14 @@ function Update() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios
-      .get(`http://localhost:3000/users/${id}`)
+    getUser(id)
       .then((res) => setFormData(res.data))
       .catch((err) => console.log(err));
   }, [id]);
 
   const handleUpdate = (e) => {
     e.preventDefault();
-    axios
-      .put(`http://localhost:3000/users/${id}`, formData)
+    updateUser(id, formData)
       .then((res) => {
         console.log(res);
         navigate("/");

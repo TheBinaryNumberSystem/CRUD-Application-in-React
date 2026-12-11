@@ -17,4 +17,13 @@ module.exports = {
       { allowConstantExport: true },
     ],
   },
+  overrides: [
+    {
+      files: ['netlify/**/*.mjs'],
+      env: { browser: false, node: true, es2022: true },
+      rules: {
+        'react-refresh/only-export-components': 'off',
+      },
+    },
+  ],
 }

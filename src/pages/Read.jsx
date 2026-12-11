@@ -1,14 +1,13 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { getUser } from "../api/usersApi";
 
 function Read() {
-  const [data, setData] = useState([]);
+  const [data, setData] = useState({});
   const { id } = useParams();
 
   useEffect(() => {
-    axios
-      .get(`http://localhost:3000/users/${id}`)
+    getUser(id)
       .then((res) => {
         setData(res.data);
       })

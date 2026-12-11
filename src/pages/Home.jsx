@@ -1,14 +1,13 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { deleteUser, getUsers } from "../api/usersApi";
 
 function Home() {
   const [data, setData] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    axios
-      .get("http://localhost:3000/users")
+    getUsers()
       .then((res) => {
         setData(res.data);
       })
@@ -18,8 +17,7 @@ function Home() {
   const handleDelete = (id) => {
     const confirmDelete = window.confirm("Are you sure?");
     if (confirmDelete) {
-      axios
-        .delete(`http://localhost:3000/users/${id}`)
+      deleteUser(id)
         .then(() => {
           setData(data.filter((user) => user.id !== id));
         })
