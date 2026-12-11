@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createUser } from "../api/usersApi";
+import Spinner from "../components/Spinner";
 
 function Create() {
   const [values, setValues] = useState({
@@ -10,15 +11,23 @@ function Create() {
     address: "",
     message: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setError("");
     try {
       await createUser(values);
       navigate("/");
-    } catch (error) {
-      console.error("Error creating user:", error);
+    } catch (err) {
+      console.error("Error creating user:", err);
+      setError("Failed to create user. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -33,6 +42,10 @@ function Create() {
           Add a User
         </h1>
         <form onSubmit={handleSubmit} className="px-6 py-4">
+          {error && (
+            <div className="mb-4 text-sm text-red-600 text-center">{error}</div>
+          )}
+          <fieldset disabled={isSubmitting}>
           <div className="mb-4">
             <label
               htmlFor="name"
@@ -119,10 +132,22 @@ function Create() {
             />
           </div>
           <div className="flex justify-center">
-            <button className="inline-block bg-green-500 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg">
-              Create
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center bg-green-500 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? (
+                <>
+                  <Spinner size="sm" className="mr-2" />
+                  <span className="italic">Creating...</span>
+                </>
+              ) : (
+                "Create"
+              )}
             </button>
           </div>
+          </fieldset>
         </form>
       </div>
     </div>

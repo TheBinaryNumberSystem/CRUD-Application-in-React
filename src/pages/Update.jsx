@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getUser, updateUser } from "../api/usersApi";
+import Spinner from "../components/Spinner";
 
 function Update() {
   const { id } = useParams();
@@ -11,22 +12,37 @@ function Update() {
     address: "",
     message: "",
   });
+  const [loading, setLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
+    setLoading(true);
+    setError("");
     getUser(id)
       .then((res) => setFormData(res.data))
-      .catch((err) => console.log(err));
+      .catch((err) => {
+        console.log(err);
+        setError("Failed to load user data.");
+      })
+      .finally(() => setLoading(false));
   }, [id]);
 
   const handleUpdate = (e) => {
     e.preventDefault();
+    if (isUpdating) return;
+    setIsUpdating(true);
+    setError("");
     updateUser(id, formData)
-      .then((res) => {
-        console.log(res);
+      .then(() => {
         navigate("/");
       })
-      .catch((err) => console.log(err));
+      .catch((err) => {
+        console.log(err);
+        setError("Failed to update user. Please try again.");
+      })
+      .finally(() => setIsUpdating(false));
   };
 
   return (
@@ -35,7 +51,17 @@ function Update() {
         <h1 className="text-3xl font-semibold text-center bg-gray-200 py-4">
           Update the User
         </h1>
+        {loading ? (
+          <div className="flex justify-center items-center py-12 text-gray-600">
+            <Spinner />
+            <span className="ml-3 italic">Loading user...</span>
+          </div>
+        ) : (
         <form onSubmit={handleUpdate} className="px-6 py-4">
+          {error && (
+            <div className="mb-4 text-sm text-red-600 text-center">{error}</div>
+          )}
+          <fieldset disabled={isUpdating}>
           <div className="mb-4">
             <label
               htmlFor="name"
@@ -139,11 +165,24 @@ function Update() {
             />
           </div>
           <div className="flex justify-center">
-            <button className="inline-block bg-green-500 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg">
-              Update
+            <button
+              type="submit"
+              disabled={isUpdating}
+              className="inline-flex items-center bg-green-500 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isUpdating ? (
+                <>
+                  <Spinner size="sm" className="mr-2" />
+                  <span className="italic">Updating...</span>
+                </>
+              ) : (
+                "Update"
+              )}
             </button>
           </div>
+          </fieldset>
         </form>
+        )}
       </div>
     </div>
   );
