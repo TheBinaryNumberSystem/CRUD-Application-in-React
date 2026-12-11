@@ -19,11 +19,8 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['netlify/**/*.mjs'],
+      files: ['vite.config.js', 'api/**/*.js'],
       env: { browser: false, node: true, es2022: true },
-      rules: {
-        'react-refresh/only-export-components': 'off',
-      },
     },
   ],
 }

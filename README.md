@@ -1,12 +1,14 @@
 # CRUD Application in React
 
-A React + Vite + Tailwind CSS CRUD application for managing users (Create, Read, Update, Delete, and Search), configured to run locally and deploy seamlessly to Netlify using **Netlify Functions** and **Netlify Blobs**.
+![CRUD Application Cover](./cover.jpg)
+
+A React + Vite + Tailwind CSS CRUD application for managing users (Create, Read, Update, Delete, and Search), configured to run cleanly locally and deploy on **Vercel** with **Neon Postgres**.
 
 ## Tech Stack
 
 - **Frontend:** React 18, Vite, React Router DOM, Axios, Tailwind CSS
-- **Backend / API:** Netlify Functions (`netlify/functions/users.mjs`) at `/api/users` and `/api/users/:id`
-- **Storage:** `@netlify/blobs` (automatically seeded with initial users on first request)
+- **Local Dev API:** Built-in Vite dev middleware serving `/api/users` and `/api/users/:id` from `db.json`
+- **Production API (Vercel):** Vercel Serverless Functions (`api/users/index.js`, `api/users/[id].js`) backed by **Neon Postgres** (`pg` + `@vercel/functions`)
 
 ## Running Locally
 
@@ -17,32 +19,18 @@ npm install
 npm run dev
 ```
 
-`@netlify/vite-plugin` emulates Netlify Functions and Netlify Blobs locally inside Vite, so both the frontend and `/api/users` endpoints run from a single `npm run dev` command.
+`npm run dev` runs Vite with a local API middleware serving `/api/users` and `/api/users/:id` directly from `db.json` — no separate server terminal required.
 
 ### Available Scripts
 
-- `npm run dev` — Start Vite dev server with local Netlify Functions & Blobs emulation
+- `npm run dev` — Start Vite dev server with local `/api/users` API (`db.json`)
 - `npm run build` — Build production static assets to `dist/`
 - `npm run lint` — Run ESLint
 - `npm run preview` — Preview the production build locally
 
-## Deploying to Netlify
-
-### Option 1: Deploy via GitHub (Recommended)
+## Deploying to Vercel
 
 1. Push this repository to GitHub.
-2. In Netlify, choose **Add new site → Import an existing project** and select the repository.
-3. Netlify automatically reads `netlify.toml`:
-   - **Build command:** `npm run build`
-   - **Publish directory:** `dist`
-   - **Functions:** `netlify/functions/` (`esbuild` bundler)
-   - **SPA fallback:** `/* → /index.html` (`200`)
-
-### Option 2: Deploy via Netlify CLI
-
-```bash
-npx netlify-cli login
-npx netlify-cli deploy --build --prod
-```
-
-> **Note:** Netlify Drop (dragging and dropping only the `dist/` folder) only uploads static files and will not deploy `netlify/functions/users.mjs`. Use Git integration or `netlify-cli deploy --build`.
+2. Import the project in **Vercel** (**Add New → Project**).
+3. Add the `DATABASE_URL` environment variable in Vercel (**Project Settings → Environment Variables**) pointing to your Neon Postgres pooled connection string.
+4. Deploy — Vercel automatically builds with `npm run build` (`dist/`), serves SPA routes via `vercel.json`, and deploys `/api/users` and `/api/users/:id` from `api/`.
